@@ -1,5 +1,6 @@
 """Verify the three moving-platform references with real Pygame Zero actors."""
 
+from operator import index
 from unittest.mock import patch
 
 import pygame
@@ -44,10 +45,16 @@ def verify_respawn():
 
 
 def verify_recycling():
-    with patch("random.randint", side_effect=lambda lower, upper: upper):
+    def rightmost_integer(lower, upper):
+        assert index(lower) <= index(upper)
+        return index(upper)
+
+    with patch("random.randint", side_effect=rightmost_integer):
         game = load_game("PyG6-Falling-Jump.py")
         assert all(0 <= platform.left < platform.right <= game.WIDTH for platform in game.platforms)
         recycled = game.platforms[0]
+        # Pyodide's rectangle exposes the fixed width as a float.
+        recycled.width = float(game.PLATFORM_WIDTH)
         recycled.y = game.HEIGHT + 1
         game.update()
         assert recycled.bottom == 0 and recycled.right == game.WIDTH

@@ -72,7 +72,7 @@ def update():
             p.y += p.yspeed
             if p.top > HEIGHT:
                 p.bottom = 0
-                p.x = random.randint(0, WIDTH - p.width)
+                p.left = random.randint(0, WIDTH - PLATFORM_WIDTH)
                 p.yspeed = random.randint(3, 7)
                 p.color = tuple([random.randint(100, 255) for _ in range(3)])
 
