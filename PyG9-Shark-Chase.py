@@ -113,7 +113,11 @@ def update():
     shark.x += shark.xspeed
     shark.y += shark.yspeed
     # check if shark got diver. Diver is still safe if hiding behind seaweed.
-    if shark.colliderect(diver) and not seaweed.contains(diver):
+    if (
+        gameState == 'play'
+        and shark.colliderect(diver)
+        and not seaweed.contains(diver)
+    ):
         gameState = 'lose'
         mod.music.fadeout(4)
 
@@ -125,7 +129,7 @@ def update():
             f.right = 0
     # check if player collected fish
     for f in fish:
-        if diver.colliderect(f):
+        if gameState == 'play' and diver.colliderect(f):
             f.pos = (-100, random.randint(0, int(HEIGHT / 2)))
             score += 1
             mod.sounds.pop.play()
@@ -141,22 +145,16 @@ def setTarget():
         ytarget = diver.y
         shark.speedMultiplier *= 1.1
 
-    # find the shark's necessary xspeed and yspeed to get to target point
+    # Clamp the speed before applying it to the normalized direction.
+    shark.speedMultiplier = max(1, min(6, shark.speedMultiplier))
     distance = shark.distance_to((xtarget, ytarget))
+    if distance == 0:
+        shark.xspeed = shark.yspeed = 0
+        return
+
     shark.xspeed = shark.speedMultiplier * (xtarget - shark.x) / distance
     shark.yspeed = shark.speedMultiplier * (ytarget - shark.y) / distance
-
-    # set direction of shark
-    if shark.xspeed < 0:
-        shark.image = 'shark-left'
-    else:
-        shark.image = 'shark-right'
-
-    # clamp the speed multiplier between 1 and 6
-    if shark.speedMultiplier > 6:
-        shark.speedMultiplier = 6
-    elif shark.speedMultiplier < 1:
-        shark.speedMultiplier = 1
+    shark.image = 'shark-left' if shark.xspeed < 0 else 'shark-right'
 
 
 def on_key_down(key):

@@ -101,7 +101,7 @@ remain the current catalog targets until that integration is accepted.
 - Top-level tracked folders: 42
 - Active linked folders: 37
 - Ledgered prepared/support folders: 5
-- Source-like files: 192
+- Source-like files: 193
 
 ## Golf Reference Checks
 
@@ -116,3 +116,5 @@ retains process logs, state records and screenshots; it does not certify the
 application's import, save/reopen or export path.
 
 `python test/verify_light_control.py --output output/core-projects/light-control` checks the bulb image and number of active buzz channels through contact, separation and re-entry.
+
+Run `python test/verify_enemy_ai.py shark` and `python test/verify_enemy_ai.py space` for the enemy AI references. These checks use the real game assets and cover targeting, adjacent projectile removal, scoring, and restart.
