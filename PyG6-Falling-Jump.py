@@ -6,6 +6,7 @@ import pgzrun
 mod = sys.modules['__main__']
 
 WIDTH, HEIGHT = 750, 600
+PLATFORM_WIDTH = 100
 
 # create alien actor
 alien = mod.Actor("small_alien", center=(WIDTH / 2, 20))
@@ -16,9 +17,9 @@ alien.yspeed = 0
 platforms = []
 for i in range(10):
     # create platform at random location on screen.
-    x = random.randint(0, WIDTH)
+    x = random.randint(0, WIDTH - PLATFORM_WIDTH)
     y = random.randint(0, HEIGHT)
-    p = mod.ZRect((x, y), (100, 20))
+    p = mod.ZRect((x, y), (PLATFORM_WIDTH, 20))
     # set dynamic attributes of platform
     p.yspeed = random.randint(3, 7)
     p.color = tuple([random.randint(100, 255) for x in range(3)])
@@ -71,7 +72,7 @@ def update():
             p.y += p.yspeed
             if p.top > HEIGHT:
                 p.bottom = 0
-                p.x = random.randint(0, WIDTH)
+                p.x = random.randint(0, WIDTH - p.width)
                 p.yspeed = random.randint(3, 7)
                 p.color = tuple([random.randint(100, 255) for _ in range(3)])
 
