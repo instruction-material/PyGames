@@ -21,8 +21,8 @@ REFERENCES = ROOT / "PG-CLASSROOM-Launch-References"
 
 
 @contextmanager
-def program(name):
-    file = REFERENCES / f"{name}-Solution.py"
+def program(name, *, classroom=True):
+    file = REFERENCES / f"{name}-Solution.py" if classroom else ROOT / f"{name}.py"
     module = ModuleType("__main__")
     # The site shares these original assets with every classroom workbench.
     module.__file__ = str(ROOT / file.name)
@@ -201,39 +201,87 @@ def replay_remix():
         assert m.alien.xspeed == m.STARTING_SPEED
 
 
-def start_target_round(m):
-    with patch.object(m, "keyboard", SimpleNamespace(RETURN=True)):
-        m.update()
-    assert m.gameState == "play" and m.targets == 10 and m.timer == 40 and not m.fired
+def target_shoot_rounds():
+    for classroom in (False, True):
+        with program("PyG8-Target-Shoot", classroom=classroom) as m:
+            origin = m.ninja.pos
+            m.on_key_down(m.keys.SPACE)
+            m.update()
+            assert m.gameState == "start" and not m.fired and m.ninja.pos == origin
 
+            m.on_key_down(m.keys.RETURN)
+            assert (m.gameState, m.targets, m.timer) == ("play", 10, 40)
+            clock.tick(1.0)
+            assert m.timer == 39
+            m.on_key_down(m.keys.RETURN)
+            clock.tick(1.0)
+            assert m.timer == 38
 
-def target_shoot():
-    with program("PyG8-Target-Shoot") as m:
-        start_target_round(m)
-        m.on_key_down(m.keys.SPACE)
-        assert m.fired and not m.show_hit and m.targets == 10
-        m.ninjaStar.center = m.target.center
-        m.checkTargetCollision()
-        assert m.targets == 9 and not m.fired and m.show_hit
-        m.draw()
-        clock.tick(0.51)
-        assert not m.show_hit
-        m.target.x = m.TARGET_RIGHT - 1
-        m.move_target()
-        assert m.target.x == m.TARGET_RIGHT and m.target_speed < 0
-        m.target.x = m.TARGET_LEFT + 1
-        m.move_target()
-        assert m.target.x == m.TARGET_LEFT and m.target_speed > 0
-        m.timer = 0
-        m.update()
-        assert m.gameState == "end"
-        clock.tick(1.1)
-        assert m.timer == 0
+            m.direction = "left"
+            m.on_key_down(m.keys.SPACE)
+            assert m.fired and m.starSpeed == -5 and m.ninjaStar.pos == m.ninja.pos
+            m.direction = "right"
+            m.on_key_down(m.keys.SPACE)
+            assert m.fired and m.starSpeed == -5
+
+            m.ninjaStar.pos = (0, 0)
+            m.moveNinjaStar()
+            assert not m.fired and m.targets == 10
+
+            m.on_key_down(m.keys.SPACE)
+            first_target = m.target.pos
+            m.ninjaStar.center = m.target.center
+            m.checkTargetCollision()
+            assert m.targets == 9 and not m.fired and m.target.x != first_target[0]
+            if classroom:
+                assert m.show_hit
+                clock.tick(0.51)
+                assert not m.show_hit
+                m.target.x = m.TARGET_RIGHT - 1
+                m.move_target()
+                assert m.target.x == m.TARGET_RIGHT and m.target_speed < 0
+                m.target.x = m.TARGET_LEFT + 1
+                m.move_target()
+                assert m.target.x == m.TARGET_LEFT and m.target_speed > 0
+
+            m.on_key_down(m.keys.SPACE)
+            m.ninja.pos = 75, 150
+            m.timer = 0
+            m.update()
+            assert m.gameState == "end" and not m.fired
+            m.on_key_down(m.keys.SPACE)
+            clock.tick(1.1)
+            assert not m.fired and m.timer == 0 and m.targets == 9
+            m.draw()
+
+            m.on_key_down(m.keys.RETURN)
+            assert (m.gameState, m.targets, m.timer) == ("play", 10, 40)
+            assert not m.fired and m.starSpeed == 0 and m.ninjaStar.pos == m.ninja.pos == origin
+            assert m.target.pos == m.positions[-1]
+            if classroom:
+                assert not m.show_hit and m.target_speed == 2
+
+            m.targets = 1
+            m.on_key_down(m.keys.SPACE)
+            m.ninjaStar.center = m.target.center
+            m.checkTargetCollision()
+            m.update()
+            assert m.gameState == "end" and m.targets == 0
+            m.draw()
+            with patch.object(m, "quit", side_effect=SystemExit, create=True):
+                try:
+                    m.on_key_down(m.keys.ESCAPE)
+                except SystemExit:
+                    pass
+                else:
+                    raise AssertionError("Escape did not exit the finished round")
 
 
 def controls_remix():
     with program("Remix-Controls-and-Feedback") as m:
-        start_target_round(m)
+        with patch.object(m, "keyboard", SimpleNamespace(RETURN=True)):
+            m.update()
+        assert m.gameState == "play" and m.targets == 10 and m.timer == 40 and not m.fired
         m.on_key_down(m.keys.F)
         assert m.fired
         m.direction = "left"
@@ -304,7 +352,7 @@ if __name__ == "__main__":
     try:
         for verify in (
             bouncing_alien, apple_collector, asteroid_dodge, jewel_catch, keep_up,
-            platformer, alien_catch, replay_remix, target_shoot, controls_remix,
+            platformer, alien_catch, replay_remix, target_shoot_rounds, controls_remix,
             space_battle, space_invaders,
         ):
             verify()
