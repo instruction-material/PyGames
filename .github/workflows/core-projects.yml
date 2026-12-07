@@ -50,6 +50,10 @@ jobs:
           python PG-CORE-Light-Control/solution/contracts.py
           python test/verify_light_control.py --program PG-CORE-Light-Control/starter/main.py --starter --output output/core-projects/light-control-starter
           python test/verify_light_control.py --program PG-CORE-Light-Control/solution/main.py --output output/core-projects/light-control-solution
+      - name: Verify enemy targeting, projectile removal and restart
+        run: |
+          python test/verify_enemy_ai.py shark
+          python test/verify_enemy_ai.py space
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:

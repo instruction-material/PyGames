@@ -29,7 +29,6 @@ enemy_lasers = []
 explosions = []
 
 # track game state
-gameState = "start"
 gameState = "play"
 
 
@@ -84,8 +83,8 @@ def draw():
 def update():
     global gameState
     if gameState == "play":
-        # update each laser
-        for l in lasers:
+        # Iterate over a snapshot so removals do not skip another laser.
+        for l in lasers[:]:
             # move laser
             l.y -= 10
             # check if laser goes off top
@@ -112,7 +111,7 @@ def update():
                     mod.clock.schedule_interval(alien_shoot, 0.7)
 
         # update each enemy laser
-        for l in enemy_lasers:
+        for l in enemy_lasers[:]:
             # move laser
             l.y += 10
             # check if laser goes off bottom
@@ -179,6 +178,8 @@ def on_key_down(key):
         # reset laser lists
         lasers = []
         enemy_lasers = []
+        explosions.clear()
+        mod.clock.unschedule(remove_explosion)
         # reset alien
         alien.health = alien.maxhealth
         alien.topleft = 0, 0
