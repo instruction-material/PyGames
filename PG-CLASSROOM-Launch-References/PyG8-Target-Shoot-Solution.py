@@ -23,7 +23,7 @@ ninja.onground = False
 
 direction = "right"
 fired = False
-starSpeed = 5
+starSpeed = 0
 
 timer = 40
 
@@ -86,13 +86,13 @@ def draw():
         )
 
     else:
-        if targets <= 0:
-            mod.screen.draw.text(
-                "You Won!",
-                center=(WIDTH / 2, HEIGHT / 2 - 100),
-                fontsize=35,
-                color=(0, 0, 0),
-            )
+        result = "You Won!" if targets == 0 else "Time is up!"
+        mod.screen.draw.text(
+            result,
+            center=(WIDTH / 2, HEIGHT / 2 - 100),
+            fontsize=35,
+            color=(0, 0, 0),
+        )
         mod.screen.draw.text(
             "Game Over!\n\nPress Enter to Play Again \nor Escape to Quit!",
             center=(WIDTH / 2, HEIGHT / 2),
@@ -101,18 +101,41 @@ def draw():
         )
 
 
-def on_key_down(key):
-    global fired, direction, starSpeed
+def start_round():
+    global gameState, targets, timer, direction, fired, starSpeed
+    global target_speed
 
-    if gameState == "play" and key == mod.keys.SPACE and not fired:
-        # fire laser
+    gameState = "play"
+    targets = 10
+    timer = 40
+    direction = "right"
+    ninja.pos = WIDTH / 2, HEIGHT - 45
+    ninja.image = "jumper-right"
+    ninja.xspeed = 0
+    ninja.yspeed = 0
+    ninja.onground = False
+    target.pos = positions[-1]
+    fired = False
+    starSpeed = 0
+    ninjaStar.pos = ninja.pos
+    ninjaStar.angle = 0
+    target_speed = 2
+    mod.clock.unschedule(clear_hit)
+    clear_hit()
+    mod.clock.schedule_interval(decreaseTimer, 1.0)
+
+
+def on_key_down(key):
+    global fired, starSpeed
+
+    if key == mod.keys.RETURN and gameState != "play":
+        start_round()
+    elif key == mod.keys.ESCAPE and gameState == "end":
+        quit()
+    elif key == mod.keys.SPACE and gameState == "play" and not fired:
         fired = True
         ninjaStar.pos = ninja.pos
-
-        if direction == "right":
-            starSpeed = 5
-        else:
-            starSpeed = -5
+        starSpeed = 5 if direction == "right" else -5
 
 
 def moveNinja():
@@ -154,7 +177,7 @@ def checkCollision():
             ninja.bottom = floor.top
             ninja.onground = True
 
-        if ninjaStar.colliderect(floor):
+        if fired and ninjaStar.colliderect(floor):
             fired = False
 
 
@@ -166,11 +189,8 @@ def checkTargetCollision():
         # Normal: schedule a single short message from the confirmed hit.
         show_hit = True
         mod.clock.schedule_unique(clear_hit, 0.5)
-        x = target.x
-        # y = target.y
-        # Was here, not necessary: target.x, target.y = positions[random.randint(0, 4)]
-        while target.x == x:
-            target.x, target.y = positions[random.randint(0, 4)]
+        other_positions = [position for position in positions if position[0] != target.x]
+        target.pos = random.choice(other_positions)
 
 
 def clear_hit():
@@ -191,7 +211,7 @@ def move_target():
 
 
 def moveNinjaStar():
-    global fired, starDirection, starSpeed
+    global fired, starSpeed
 
     ninjaStar.x += starSpeed
 
@@ -213,36 +233,23 @@ def decreaseTimer():
 
 
 def update():
-    global gameState, targets, timer, fired, target_speed
+    global gameState, fired
 
-    if gameState == "start":
-        if mod.keyboard.RETURN:
-            gameState = "play"
-            targets = 10
-            timer = 40
-            fired = False
-            target.pos = positions[-1]
-            target_speed = 2
-            clear_hit()
-            mod.clock.unschedule(clear_hit)
-            mod.clock.schedule_interval(decreaseTimer, 1.0)
-    elif gameState == "play":
+    if gameState != "play":
+        return
+
+    if timer > 0:
         moveNinja()
         move_target()
         checkCollision()
         moveNinjaStar()
-        if targets == 0 or timer <= 0:
-            gameState = "end"
-            mod.clock.unschedule(decreaseTimer)
-            mod.clock.unschedule(clear_hit)
-            clear_hit()
 
-    else:
-        if mod.keyboard.RETURN:
-            gameState = "start"
-
-        if mod.keyboard.ESCAPE:
-            quit()
+    if targets == 0 or timer <= 0:
+        gameState = "end"
+        fired = False
+        mod.clock.unschedule(decreaseTimer)
+        mod.clock.unschedule(clear_hit)
+        clear_hit()
 
 
 pgzrun.go()
