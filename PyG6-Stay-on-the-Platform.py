@@ -65,6 +65,9 @@ def update():
             alien.yspeed = -11
             alien.onground = False
 
+        previous_bottom = alien.bottom
+        previous_platform_top = plat.top
+
         # move alien
         alien.x += alien.xspeed
         alien.y += alien.yspeed
@@ -88,7 +91,13 @@ def update():
 
         # check for platform collision
         alien.onground = False
-        if alien.colliderect(plat):
+        if (
+            alien.yspeed >= 0
+            and previous_bottom <= previous_platform_top + 1
+            and alien.bottom >= plat.top
+            and alien.left < plat.right
+            and alien.right > plat.left
+        ):
             alien.yspeed = 0
             alien.bottom = plat.top + 1
             alien.onground = True
@@ -96,7 +105,7 @@ def update():
         # speed up and shrink platform
         plat.xspeed *= 1.001
         plat.yspeed *= 1.0001
-        plat.inflate_ip(-0.1, 0)
+        plat.inflate_ip(max(-0.1, 20 - plat.width), 0)
 
         # add to score
         score += 1

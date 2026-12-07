@@ -134,6 +134,8 @@ def update():
     if alien.top > HEIGHT:
         alien.center = alien.spawn
         alien.xspeed = 0
+        alien.yspeed = 0
+        alien.onground = False
 
 
 pgzrun.go()

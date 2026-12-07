@@ -54,6 +54,8 @@ jobs:
         run: |
           python test/verify_enemy_ai.py shark
           python test/verify_enemy_ai.py space
+      - name: Verify one-way landing, respawn and platform recycling
+        run: python test/verify_platform_boundaries.py
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
