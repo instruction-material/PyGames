@@ -5,6 +5,7 @@ Canonical source repository: `PyGames`
 ## Mapped Catalog Courses
 
 - `pygames`: PyGames
+- `pygames-classroom`: PyGames: Classroom Edition
 
 ## Verification Gate
 
@@ -20,6 +21,18 @@ Canonical source repository: `PyGames`
 These two files were built from the current lesson objectives and the existing
 solution files. They are teaching starters, not recovered copies of unavailable
 legacy files.
+
+## Classroom launch references
+
+`PG-CLASSROOM-Launch-References` contains the twelve worked Normal and Hard
+examples for the classroom launch projects and remixes. The course IDE imports
+each reference into a separate workspace and supplies the original game assets.
+For native execution, copy the selected reference next to the repository’s
+`images`, `sounds` and `music` directories and run it with Python and Pygame Zero.
+
+Run `python test/verify_classroom_launch.py` after installing the existing pinned
+native requirements. The checks use native actors, drawing and scheduling with
+headless SDL and controlled scene states.
 
 ## Active Catalog Targets
 
@@ -101,7 +114,7 @@ remain the current catalog targets until that integration is accepted.
 - Top-level tracked folders: 42
 - Active linked folders: 37
 - Ledgered prepared/support folders: 5
-- Source-like files: 193
+- Source-like files: 206
 
 ## Golf Reference Checks
 

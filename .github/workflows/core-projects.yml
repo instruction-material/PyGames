@@ -29,6 +29,10 @@ jobs:
         env:
           PYTHONDONTWRITEBYTECODE: "1"
         run: python test/verify_core_projects.py --output output/core-projects
+      - name: Validate worked classroom launch mechanics
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python test/verify_classroom_launch.py
       - name: Validate Golf input, goals and bounded round resets
         env:
           PYTHONDONTWRITEBYTECODE: "1"
